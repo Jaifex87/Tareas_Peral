@@ -12,11 +12,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const JWT_SECRET = 'clave_secreta_proyecto_isc_2026';
 
+// Configuración de conexión a PostgreSQL
 const pool = new Pool({
     user: 'postgres',
     host: 'localhost',
-    database: 'control_asociacion',
-    password: 'tu_password_postgres',
+    database: 'Control_Financiero',
+    password: '123456',
     port: 5432,
 });
 
@@ -220,14 +221,14 @@ app.post('/api/admin/pagos', verificarToken, soloAdmin, async (req, res) => {
 
 // 6. REGISTRO DE EGRESOS (Transacción ACID)
 app.post('/api/admin/egresos', verificarToken, soloAdmin, async (req, res) => {
-    const { concepto, categoria, monto, comprobante_ref } = req.body;
+    const { concepto, categoria, fecha_egreso, monto, comprobante_ref } = req.body;
     const client = await pool.connect();
     try {
         await client.query('BEGIN');
         const result = await client.query(
-            `INSERT INTO egresos (registrado_por, concepto, categoria, monto, comprobante_ref)
-             VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-            [req.user.id_usuario, concepto, categoria, monto, comprobante_ref || null]
+            `INSERT INTO egresos (registrado_por, concepto, categoria, fecha_egreso, monto, comprobante_ref)
+             VALUES ($1, $2, $3, COALESCE($4::timestamp, CURRENT_TIMESTAMP), $5, $6) RETURNING *`,
+            [req.user.id_usuario, concepto, categoria, fecha_egreso || null, monto, comprobante_ref || null]
         );
         await client.query('COMMIT');
         res.status(201).json(result.rows[0]);

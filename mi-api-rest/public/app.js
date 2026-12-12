@@ -206,6 +206,7 @@ document.getElementById('form-egreso').addEventListener('submit', async (e) => {
             body: JSON.stringify({
                 concepto: document.getElementById('egreso-concepto').value,
                 categoria: document.getElementById('egreso-categoria').value,
+                fecha_egreso: document.getElementById('egreso-fecha').value,
                 monto: document.getElementById('egreso-monto').value,
                 comprobante_ref: document.getElementById('egreso-comprobante').value
             })
